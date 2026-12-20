@@ -1,0 +1,110 @@
+---
+const ticks = Array.from({ length: 10 }, (_, i) => i * 10 - 45);
+const traces = [
+	'M44 0H82L111 -29H152', 'M44 12H88L110 34H136', 'M44 24H67L84 41V74',
+	'M44 -12H68L89 -33V-69', 'M44 -24H54L70 -40V-55',
+];
+const links = [
+	{ label: 'Software', href: '/products/', destination: 'Windows tools', x: 116, y: -164, wire: 'M72 -124L115 -155H197', hit: 'M0 -164L155 -86V-74L0 3L-155 -74V-86Z' },
+	{ label: 'Systems', href: '/labs/delego/', destination: 'Delego', x: 173, y: -21, wire: 'M141 6L174 -12H235', hit: 'M0 3L79 -37L155 0V12L0 89L-155 12V0L-79 -37Z' },
+	{ label: 'Networks', href: '/engineering/#networks', destination: 'Cisco labs', x: -236, y: 79, wire: 'M-114 108L-162 88H-236', hit: 'M0 89L79 49L155 86V98L0 175L-155 98V86L-79 49Z' },
+];
+---
+
+<svg viewBox="0 0 520 440" fill="none" role="group" aria-label="Explore projects by layer" stroke-linejoin="round" stroke-linecap="round">
+	<defs>
+		<pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
+			<path d="M0 0L48 24M48 0L0 24" stroke="currentColor" opacity=".17" stroke-width=".7" />
+		</pattern>
+		<radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+		<mask id="edge"><rect width="520" height="440" fill="url(#fade)"/></mask>
+		<linearGradient id="plate" x2="1" y2="1">
+			<stop stop-color="var(--bg-raised)"/>
+			<stop offset=".55" stop-color="var(--panel)"/>
+			<stop offset="1" stop-color="var(--bg)"/>
+		</linearGradient>
+		<path id="tile" d="M-148 -5L-10 -74Q0 -79 10 -74L148 -5Q158 0 148 5L10 74Q0 79 -10 74L-148 5Q-158 0 -148 -5Z"/>
+	</defs>
+	<rect width="520" height="440" fill="url(#grid)" mask="url(#edge)" />
+	<g transform="translate(260 220)" stroke="currentColor">
+		{[0,90,180,270].map(angle => (
+			<g transform={`translate(0 90) scale(1 .5) rotate(${angle + 45})`}>
+				{[-20,0,20].map(y => <g transform={`translate(0 ${y})`} opacity=".55">
+					<path d="M96 0H166L198 32H242" stroke-width="1.5"/>
+					<circle cx="242" cy="32" r="4" fill="currentColor"/>
+				</g>)}
+			</g>
+		))}
+		{[86, 0, -86].map((y, layer) => (
+			<g class="layer" data-layer={links[2 - layer].label} style={`--offset: ${-y * .54}px`} transform={`translate(0 ${y})`}>
+				{layer > 0 && [-136,0,136].map(x => <path d={`M${x} ${76-Math.abs(x)/2}v86`} stroke-dasharray="3 5" opacity=".7"/>)}
+				<use href="#tile" y="12" fill="var(--bg)" stroke-opacity=".65"/>
+				<use href="#tile" y="6" fill="var(--panel)" stroke-opacity=".45"/>
+				<use href="#tile" fill="url(#plate)" stroke-width="1.4"/>
+				<use href="#tile" transform="scale(.92)" stroke-opacity=".42" />
+				{ticks.slice(0,5).map((_, i) => <path d={`M${-125 + i*7} ${22+i*3.5}v4`} stroke-width="2.5"/>)}
+				<g transform="scale(1 .5) rotate(45)" stroke-width="1.6">
+					{[0,90,180,270].map(angle => (
+						<g transform={`rotate(${angle})`}>
+							{traces.slice(0,layer + 3).map(d => <path class="circuit" pathLength="1" d={d} transform="scale(.65)" opacity=".7"/>)}
+							{ticks.map(x => <path d={`M${x*.6} 35v7`} stroke-width="2.5"/>)}
+							<circle cx="86" cy="86" r="3" fill="currentColor"/>
+						</g>
+					))}
+					<rect x="-35" y="-35" width="70" height="70" rx="6" fill="var(--bg)" />
+					{layer === 2 && <path class="prompt" d="M-18 -14L-4 0L-18 14M3 14H20" stroke-width="6" stroke="var(--text)" />}
+				</g>
+				{[0,1,2].map(i => <circle cx={105+i*9} cy={31-i*4.5} r="2" fill="currentColor"/>)}
+			</g>
+		))}
+		{links.map(({label, href, destination, x, y, wire, hit}) => (
+			<a href={href} data-link={label} aria-label={`${label} — ${destination}`}>
+				<title>{destination}</title>
+				<path d={wire} pointer-events="none" />
+				<text x={x} y={y} fill="currentColor" stroke="none" font-size="12" letter-spacing="1">{label.toUpperCase()} ↗</text>
+				<rect x={x-5} y={y-26} width="94" height="44" fill="transparent" stroke="none" />
+				<path class="target" d={hit} fill="transparent" stroke="none" />
+			</a>
+		))}
+	</g>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		color: var(--ink);
+		font-family: var(--font-mono);
+		--panel: color-mix(in srgb, var(--ink) 17%, var(--bg));
+	}
+	/* Fixed hit areas keep the pointer on its original layer as the artwork lifts. */
+	a { cursor: pointer; }
+	a:is(:hover, :focus-visible) { color: var(--text); stroke: currentColor; stroke-width: 2; }
+	a:focus-visible { outline: none; }
+	a:focus-visible .target { stroke: var(--text); stroke-dasharray: 4 5; }
+	svg:has([data-link="Software"]:is(:hover, :focus-visible)) [data-layer="Software"],
+	svg:has([data-link="Systems"]:is(:hover, :focus-visible)) [data-layer="Systems"],
+	svg:has([data-link="Networks"]:is(:hover, :focus-visible)) [data-layer="Networks"] {
+		color: color-mix(in srgb, var(--ink) 35%, var(--text));
+		stroke: currentColor;
+		filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ink) 50%, transparent));
+		--lift: -7px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		svg { animation: settle 1.5s var(--ease) backwards; }
+		.layer {
+			animation: separate 1.25s var(--ease) .1s backwards;
+			translate: 0 var(--lift, 0px);
+			transition: translate .4s var(--ease), color .3s ease, filter .3s ease;
+		}
+		.circuit { stroke-dasharray: 1; animation: connect 1.4s var(--ease) .45s backwards; }
+		.prompt { animation: power 1s ease-out .65s backwards; }
+		@keyframes settle { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+		@keyframes separate { from { translate: 0 var(--offset); } }
+		@keyframes connect { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+		@keyframes power {
+			from { opacity: .2; }
+			45% { filter: drop-shadow(0 0 7px currentColor); }
+		}
+	}
+</style>

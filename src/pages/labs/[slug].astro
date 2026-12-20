@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCaseStudy from '../../components/ProjectCaseStudy.astro';
+import DelegoPreview from '../../components/DelegoPreview.astro';
+import { getProjectStudy } from '../../data/projectStudies';
+import { labProjects, type LabProject } from '../../data/site';
+
+export function getStaticPaths() {
+	return labProjects.filter(project => !project.featured).map(project => ({
+		params: { slug: project.slug },
+		props: { project },
+	}));
+}
+
+interface Props { project: LabProject }
+const { project } = Astro.props;
+const study = getProjectStudy(project.slug);
+---
+<BaseLayout title={`${study.title} — ${project.type}`} description={study.summary}>
+	<ProjectCaseStudy study={study}>
+		<Fragment slot="preview">
+			{study.slug === 'delego' && <DelegoPreview />}
+		</Fragment>
+	</ProjectCaseStudy>
+</BaseLayout>

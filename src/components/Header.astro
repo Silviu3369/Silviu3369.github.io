@@ -3,12 +3,13 @@ import { navigation, site } from '../data/site';
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) =>
-	href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+	href === '/' ? currentPath === '/' : currentPath.startsWith(href) || (href === '/engineering/' && currentPath.startsWith('/labs/'));
 ---
 
 <header class="site-header" data-site-header>
 	<div class="shell header-inner">
 		<a class="brand" href="/" aria-label={`${site.name}, home`}>
+			<img src="/favicon.svg?v=3" alt="" width="34" height="34" />
 			<span class="brand-name">{site.name}</span>
 		</a>
 
@@ -18,7 +19,10 @@ const isActive = (href: string) =>
 
 		<nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
 			{navigation.map((item) => (
-				<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+				<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+					{isActive(item.href) && <span class="nav-indicator" aria-hidden="true"></span>}
+					{item.label}
+				</a>
 			))}
 			<div class="nav-actions">
 				<button
@@ -55,6 +59,37 @@ const isActive = (href: string) =>
 	const toggle = header?.querySelector('.menu-toggle');
 	const nav = header?.querySelector('.primary-nav');
 	const themeToggle = header?.querySelector('[data-theme-toggle]');
+	const indicator = nav?.querySelector<HTMLElement>('.nav-indicator');
+	const activeLink = indicator?.parentElement;
+
+	if (nav && indicator && activeLink) {
+		const reset = () => {
+			indicator.style.removeProperty('transform');
+			indicator.style.removeProperty('width');
+		};
+		const pointTo = (link: HTMLElement) => {
+			if (link === activeLink) return reset();
+			const dx = link.offsetLeft - activeLink.offsetLeft;
+			const dy = link.offsetTop - activeLink.offsetTop;
+			indicator.style.transform = `translate(${dx}px, ${dy}px)`;
+			indicator.style.width = `${link.offsetWidth}px`;
+		};
+		nav.querySelectorAll<HTMLAnchorElement>(':scope > a').forEach(link => {
+			link.addEventListener('pointerenter', event => {
+				if (event.pointerType === 'mouse') pointTo(link);
+			});
+			link.addEventListener('focus', () => pointTo(link));
+			link.addEventListener('blur', reset);
+		});
+		nav.addEventListener('pointerleave', () => {
+			const focused = nav.querySelector<HTMLElement>(':scope > a:focus-visible');
+			if (focused) pointTo(focused);
+			else reset();
+		});
+		nav.querySelector('.nav-actions')?.addEventListener('pointerenter', reset);
+		window.addEventListener('resize', reset);
+		window.addEventListener('pageshow', reset);
+	}
 
 	const syncThemeControl = () => {
 		if (!(themeToggle instanceof HTMLButtonElement)) return;
@@ -99,7 +134,17 @@ const isActive = (href: string) =>
 
 		nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 		document.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape') closeMenu();
+			if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+				closeMenu();
+				toggle.focus();
+			}
 		});
+		document.addEventListener('pointerdown', (event) => {
+			if (event.target instanceof Node && !header?.contains(event.target)) closeMenu();
+		});
+		header?.addEventListener('focusout', (event) => {
+			if (event instanceof FocusEvent && event.relatedTarget instanceof Node && !header?.contains(event.relatedTarget)) closeMenu();
+		});
+		window.matchMedia('(max-width: 980px)').addEventListener('change', closeMenu);
 	}
 </script>

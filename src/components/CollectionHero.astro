@@ -1,0 +1,157 @@
+---
+interface Props {
+	scene: 'tools' | 'network' | 'source';
+	label: string;
+	title: string;
+	emphasis: string;
+	links: { href: string; label: string }[];
+}
+const { scene, label, title, emphasis, links } = Astro.props;
+const routers = [
+	{ x: 74, y: 88, name: 'R1', route: 'R1 → Core → R4', path: 'M74 88H146L230 150L314 212H386' },
+	{ x: 74, y: 212, name: 'R2', route: 'R2 → Core → R3', path: 'M74 212H146L230 150L314 88H386' },
+	{ x: 230, y: 150, name: 'Core', route: 'Core → R3 → R4', path: 'M230 150L314 88H386V212' },
+	{ x: 386, y: 88, name: 'R3', route: 'R3 → Core → R2', path: 'M386 88H314L230 150L146 212H74' },
+	{ x: 386, y: 212, name: 'R4', route: 'R4 → Core → R1', path: 'M386 212H314L230 150L146 88H74' },
+];
+const scenes = {
+	network: { hint: 'Select a router', actions: routers },
+	tools: { hint: 'Trace the signal', actions: [
+		{ x: 222, y: 150, route: 'Diagnostic pulse', path: 'M68 188H114L126 179L139 188H170L183 197L197 150L215 218L227 177L239 188H282L295 174L308 188H360' },
+	] },
+	source: { hint: 'Select a branch', actions: [
+		{ x: 196, y: 78, route: 'Branch → merge', path: 'M44 150H80C122 150 102 78 151 78H244C293 78 273 150 315 150H416' },
+		{ x: 230, y: 150, route: 'Main branch', path: 'M44 150H416' },
+		{ x: 286, y: 222, route: 'Feature branch', path: 'M44 150H151C194 150 174 222 224 222H350' },
+	] },
+};
+const { hint, actions } = scenes[scene];
+---
+
+<section class="page-hero">
+	<div class="shell collection-intro">
+		<div class="intro-copy">
+			<p class="eyebrow">{label}</p>
+			<h1 class="display-1">{title} <span>{emphasis}</span></h1>
+			<p class="lead"><slot /></p>
+			<nav aria-label={`Explore ${label}`}>
+				{links.map(link => <a href={link.href}>{link.label} <span aria-hidden="true">{link.href.startsWith('#') ? '↓' : '→'}</span></a>)}
+			</nav>
+		</div>
+		<div class="diagram" data-scene={scene} data-depth>
+			<svg viewBox="0 0 460 300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<defs>
+					<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+						<circle cx="8" cy="8" r="1" fill="currentColor" stroke="none" opacity=".27"/>
+					</pattern>
+				</defs>
+				<rect x="4" y="6" width="452" height="288" fill="url(#dots)" stroke="none"/>
+				<path d="M8 24V8H24 M436 8H452V24 M8 276V292H24 M436 292H452V276" opacity=".5"/>
+				{scene === 'tools' && (
+					<g>
+						{[2,1,0].map(i => <rect x={46+i*15} y={65-i*14} width="338" height="196" rx="12" fill="var(--bg-raised)" stroke-opacity={1-i*.3}/>)}
+						<path d="M46 97H384" opacity=".45"/>
+						{[65,76,87].map(x => <circle cx={x} cy="81" r="2" fill="currentColor"/>)}
+						<path d="M68 118L76 125L68 132M83 132H96" stroke-width="2"/>
+						<path d="M116 123H220M116 130H177M68 233H124M140 233H163M296 233H359" opacity=".5" stroke-width="3"/>
+						<path d="M68 188H360M68 164H360M68 212H360" stroke-dasharray="2 5" opacity=".4"/>
+						<circle cx="360" cy="188" r="4" fill="currentColor"/>
+					</g>
+				)}
+				{actions.map(({path}, i) => <g data-route opacity={i === 0 ? 1 : 0}>
+					<path d={path} pathLength="1" class:list={["trace", { initial: i === 0 }]} stroke-width="2.5"/>
+					<path d={path} pathLength="1" class="packet" stroke-width="6" stroke-dasharray=".025 1" opacity="0"/>
+				</g>)}
+				{scene === 'network' && (
+					<g>
+						<circle cx="230" cy="150" r="105" stroke-dasharray="2 6" opacity=".5"/>
+						<circle cx="230" cy="150" r="84" opacity=".2"/>
+						<path d="M74 88V212H146L230 150L314 88H386V212M74 88H146L230 150L314 212H386" opacity=".5"/>
+						{routers.map(({x,y,name},i) => <g transform={`translate(${x} ${y})`}>
+							<text y={y === 88 ? -32 : 46} fill="currentColor" stroke="none" text-anchor="middle">{name}</text>
+							<g transform={`scale(${i === 2 ? 1.4 : 1})`}>
+							<path d="M-25 -8V9A25 12 0 0 0 25 9V-8" fill="var(--bg)"/>
+							<ellipse cy="-8" rx="25" ry="12" fill="var(--bg-raised)"/>
+							<path d="M-14 -8H14M9 -11L14 -8L9 -5M-9 -11L-14 -8L-9 -5M-12 11H-8M-4 12H0" stroke-width="1.6"/>
+							</g>
+						</g>)}
+					</g>
+				)}
+				{scene === 'source' && (
+					<g stroke-width="2">
+						<path d="M44 150H416M80 150C122 150 102 78 151 78H244C293 78 273 150 315 150M151 150C194 150 174 222 224 222H350" opacity=".4"/>
+						{[[80,150],[151,78],[244,78],[151,150],[224,222],[315,150],[350,222],[396,150]].map(([x,y]) =>
+							<circle cx={x} cy={y} r="8" fill="var(--bg-raised)"/>)}
+						<circle cx="230" cy="150" r="33" fill="var(--bg)" />
+						<path d="M219 142L210 150L219 158M241 142L250 150L241 158M234 137L226 163" />
+					</g>
+				)}
+			</svg>
+			<div class="controls" hidden>
+				{actions.map(({x, y, route}) => <button type="button" aria-label={route} style={`left:${x/460*100}%;top:${y/300*100}%`}></button>)}
+				<p>{hint} <span aria-hidden="true">·</span> <output>{actions[0].route}</output></p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	for (const diagram of document.querySelectorAll<HTMLElement>('.diagram[data-scene]')) {
+		const controls = diagram.querySelector<HTMLElement>('.controls')!;
+		const routes = diagram.querySelectorAll<SVGGElement>('[data-route]');
+		const output = controls.querySelector('output')!;
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+		let running: Animation | undefined;
+		const stop = () => {
+			running?.cancel();
+		};
+		reduced.addEventListener('change', stop);
+		controls.querySelectorAll('button').forEach((button, index) => {
+			const send = () => {
+				stop();
+				routes.forEach((route, i) => route.setAttribute('opacity', i === index ? '1' : '0'));
+				output.value = button.getAttribute('aria-label')!;
+				if (reduced.matches) return;
+				const packet = routes[index].querySelector('.packet')!;
+				running = packet.animate([
+					{ strokeDashoffset: '0', opacity: 0 },
+					{ strokeDashoffset: '-0.1', opacity: 1, offset: .1 },
+					{ strokeDashoffset: '-0.9', opacity: 1, offset: .9 },
+					{ strokeDashoffset: '-1', opacity: 0 },
+				], { duration: 1250, iterations: 3 });
+			};
+			button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') send(); });
+			button.addEventListener('focus', () => { if (button.matches(':focus-visible')) send(); });
+			button.addEventListener('click', send);
+			if (index === 0 && diagram.dataset.scene === 'network') send();
+		});
+		controls.hidden = false;
+	}
+</script>
+
+<style>
+	.collection-intro { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+	.intro-copy { display: grid; gap: 1.1rem; }
+	h1 { max-width: 20ch; text-wrap: balance; }
+	h1 span, svg, nav span { color: var(--ink); }
+	.diagram { position: relative; width: 100%; font: 500 .78rem var(--font-mono); }
+	svg { display: block; width: 100%; background: radial-gradient(ellipse, color-mix(in srgb, currentColor 8%, transparent), transparent 70%); }
+	.packet { stroke: var(--text); filter: drop-shadow(0 0 4px var(--ink)); }
+	.controls p { position: absolute; bottom: 3%; width: 100%; text-align: center; color: var(--text-soft); font-size: clamp(.62rem, 1vw, .75rem); }
+	output { color: var(--ink); }
+	button { position: absolute; translate: -50% -50%; width: 17%; height: 23%; min-height: 44px; min-width: 44px; border-radius: 50%; }
+	button:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+	[data-scene="tools"] button { width: 81%; height: 74%; border-radius: 12px; }
+	[data-scene="source"] button { width: 46%; height: 22%; border-radius: 2rem; }
+	nav { display: flex; flex-wrap: wrap; gap: 0 1.45rem; }
+	nav a { display: inline-flex; gap: .55rem; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 500; }
+	nav a:hover { color: var(--ink); }
+	@media (max-width: 760px) {
+		.collection-intro { grid-template-columns: 1fr; gap: 1rem; }
+		.diagram { width: min(100%, 350px); justify-self: center; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.initial { stroke-dasharray: 1; animation: draw 1.8s var(--ease) .2s backwards; }
+		@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+	}
+</style>

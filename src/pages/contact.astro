@@ -8,11 +8,11 @@ import { site } from '../data/site';
 		<div class="shell contact-layout">
 			<div class="contact-copy" data-reveal>
 				<p class="eyebrow">Contact</p>
-				<h1 class="display-1">Let’s talk.</h1>
+				<h1 class="display-1">Let’s talk<span>.</span></h1>
 				<p class="lead">
-					If you have a question about one of my tools, want to compare notes on a network problem, or noticed something I could improve, feel free to write.
+					Working through a network problem or trying one of my tools? Tell me what you’re building and where you got stuck.
 				</p>
-				<p class="contact-note">Email is the simplest way to reach me. I read every message and reply when I can.</p>
+				<p class="contact-note">Email works best for a conversation. For a reproducible bug, use the project’s GitHub issues.</p>
 
 				<a class="primary-email" href={`mailto:${site.email}`} aria-label={`Email ${site.email}`}>
 					<span class="email-label">Email me</span>
@@ -28,7 +28,7 @@ import { site } from '../data/site';
 				</p>
 			</div>
 
-			<figure class="contact-portrait" data-reveal style="--reveal-delay:.08s">
+			<figure class="contact-portrait" data-depth="small" data-reveal style="--reveal-delay:.08s">
 				<img
 					src="/assets/silviu-ghimpau.jpg"
 					alt="Portrait of Ionel Silviu Ghimpau"
@@ -77,6 +77,7 @@ import { site } from '../data/site';
 
 <style>
 	.contact-hero {
+		overflow: clip;
 		padding-bottom: clamp(4rem, 7vw, 6rem);
 	}
 
@@ -96,6 +97,24 @@ import { site } from '../data/site';
 
 	.contact-copy .display-1 {
 		max-width: 12ch;
+	}
+
+	.display-1 span, .primary-email:hover .email-arrow { color: var(--ink); }
+
+	.contact-portrait::before {
+		content: '';
+		position: absolute;
+		inset: -10px;
+		border-radius: inherit;
+		border: 1px solid transparent;
+		border-top-color: var(--ink);
+		border-right-color: var(--ink);
+		transform: rotate(25deg);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.contact-portrait::before { animation: frame 1.6s var(--ease) backwards; }
+		@keyframes frame { from { opacity: 0; transform: rotate(-65deg) scale(1.05); } }
 	}
 
 	.contact-copy .lead {

@@ -1,0 +1,205 @@
+---
+import { studySources, type ProjectStudy } from '../data/projectStudies';
+import { products } from '../data/site';
+import StudyNavigation from './StudyNavigation.astro';
+import StudySignature from './StudySignature.astro';
+import StudyScenarioReturn from './StudyScenarioReturn.astro';
+
+interface Props { study: ProjectStudy }
+const { study } = Astro.props;
+const source = studySources[study.slug];
+const parent = study.section === 'products' ? { href: '/products/', label: 'products' } : { href: '/engineering/', label: 'engineering' };
+const product = products.find((item) => item.slug === study.slug);
+const reviewed = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(source.reviewed));
+---
+
+<article class="project-study" data-study={study.slug} data-kind={study.kind}>
+	<header class="study-hero shell">
+		<a class="back-link" href={parent.href}>← Back to {parent.label}</a>
+		<div class="hero-grid">
+			<div>
+				<StudySignature project={study.slug} label={study.kicker} />
+				<h1>{study.title}</h1>
+			</div>
+			<div class="hero-intro"><p>{study.summary}</p><div class="hero-actions"><a class="source-link" href="#architecture">Explore the {study.kind === 'network' ? 'network' : 'workflow'} <span aria-hidden="true">↓</span></a><a class="source-link" href={product?.download ?? source.repository} target="_blank" rel="noreferrer">{product ? 'Get the latest release' : 'View the project source'} <span aria-hidden="true">↗</span></a></div></div>
+		</div>
+		<slot name="preview" />
+		<div class="fact-strip">
+			<ul aria-label="Project at a glance">{study.facts.map((item) => <li><strong>{item.value}</strong><span>{item.label}</span></li>)}</ul>
+			{product && <img class="product-mark" src={product.logo} alt="" width="64" height="64" decoding="async" />}
+		</div>
+	</header>
+
+	<StudyNavigation architectureLabel={study.kind === 'network' ? 'Architecture' : 'How it works'} />
+
+	<study-explorer>
+		<section class="study-section shell" id="architecture" aria-labelledby="architecture-title" tabindex="-1" data-explorer-group data-default-panel={study.modules[0].id}>
+			<header class="section-heading"><div><p class="study-label">01 / {study.kind === 'network' ? 'Architecture' : 'How it works'}</p><h2 id="architecture-title">{study.exploreTitle}</h2></div><p>{study.exploreIntro}</p></header>
+			<div class="architecture-layout">
+				<div class="architecture-map">
+					<p class="map-caption">{study.kind === 'network' ? 'Logical network areas' : study.kind === 'layers' ? 'Layers to explore' : 'Stages to explore'}</p>
+					<nav aria-label={`Explore ${study.title}`} class="stage-map">{study.modules.map((module, index) => <a href={`#${module.id}`} data-panel-link={module.id}><span class="stage-index">{String(index + 1).padStart(2, '0')}</span><strong>{module.label}</strong><span class="stage-arrow" aria-hidden="true">→</span></a>)}</nav>
+					<p class="map-note">Select an area to inspect its responsibilities, details, and design choices.</p>
+					{study.image && <a class="source-link" href="#project-diagram">View the original topology <span aria-hidden="true">↓</span></a>}
+				</div>
+				<div class="module-panels">{study.modules.map((module, index) => <section id={module.id} class="module-panel" aria-labelledby={`${module.id}-title`} data-explorer-panel data-panel-name={module.title} tabindex="-1">
+					<p class="study-label">{String(index + 1).padStart(2, '0')} / {module.label}</p><h3 id={`${module.id}-title`}>{module.title}</h3><p class="module-summary">{module.summary}</p>
+					<dl class="module-facts">{module.facts.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
+					<aside class="design-insight"><h4>{module.decision.title}</h4><p>{module.decision.text}</p></aside>
+					<div class="source-links" aria-label="Supporting sources">{module.sources.map((link) => <a class="source-link" href={link.href} target="_blank" rel="noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}</div>
+				</section>)}</div>
+			</div>
+			<p class="visually-hidden" data-selection-status role="status" aria-atomic="true"></p>
+		</section>
+
+		<section class="study-section shell" id="scenarios" aria-labelledby="scenarios-title" tabindex="-1" data-explorer-group data-default-panel={study.scenarios[0].id}>
+			<header class="section-heading"><div><p class="study-label">02 / Put the design in context</p><h2 id="scenarios-title">Follow a real question.</h2></div><p>Choose a situation, follow the reasoning, and see what evidence would establish the result.</p></header>
+			<nav class="scenario-options" id="scenario-options" tabindex="-1" aria-label={`${study.title}: choose a walkthrough`}>{study.scenarios.map((scenario, index) => <a href={`#${scenario.id}`} data-panel-link={scenario.id}><span aria-hidden="true">0{index + 1}</span>{scenario.label}</a>)}</nav>
+			{study.scenarios.map((scenario) => <section class="scenario-panel" id={scenario.id} aria-labelledby={`${scenario.id}-title`} data-explorer-panel data-panel-name={scenario.title} tabindex="-1">
+				<StudyScenarioReturn />
+				<h3 id={`${scenario.id}-title`}>{scenario.title}</h3><p class="scenario-question">{scenario.question}</p>
+				<ol class="journey">{scenario.steps.map((item, index) => <li><span class="step-index">0{index + 1}</span><h4>{item.title}</h4><p>{item.text}</p></li>)}</ol>
+				<div class="scenario-outcome"><div><p class="study-label">What this establishes</p><p>{scenario.outcome}</p><div class="source-links">{scenario.sources.map((link) => <a class="source-link" href={link.href} target="_blank" rel="noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}</div></div><div><h4>What to verify</h4><ol class="verification-list">{scenario.verify.map((item) => <li>{item}</li>)}</ol></div></div>
+				<StudyScenarioReturn />
+			</section>)}
+			<p class="visually-hidden" data-selection-status role="status" aria-atomic="true"></p>
+		</section>
+	</study-explorer>
+
+	{study.image && <section class="study-section shell" id="project-diagram" tabindex="-1" aria-labelledby="diagram-title"><header class="section-heading"><div><p class="study-label">The full picture</p><h2 id="diagram-title">Go down to device level.</h2></div><p>Open the original project topology to inspect the layout behind the simplified explanation.</p></header><figure><a href={study.image.src} target="_blank" rel="noreferrer" aria-label={`Open the original ${study.title} topology at full size`}><img src={study.image.src} alt={study.image.alt} width={study.image.width} height={study.image.height} loading="lazy" decoding="async" /></a><figcaption>Original {study.title} topology · open to inspect at full size</figcaption></figure></section>}
+
+	<section class="study-section source-section shell" id="sources" tabindex="-1" aria-labelledby="sources-title">
+		<header class="section-heading"><div><p class="study-label">Read, inspect, reproduce</p><h2 id="sources-title">Continue with the source.</h2></div><p>{study.evidence}</p></header>
+		<div class="resource-list">{study.resources.map((link, index) => <a href={link.href} target="_blank" rel="noreferrer"><span>{String(index + 1).padStart(2, '0')}</span><strong>{link.label}</strong><span aria-hidden="true">↗</span></a>)}</div>
+		{study.notes.length > 0 && <details class="source-notes"><summary>Source notes and implementation boundaries <span aria-hidden="true">+</span></summary><div>{study.notes.map((note) => <section><h3>{note.title}</h3><p>{note.text}</p></section>)}</div></details>}
+		<p class="source-version">Source reviewed <time datetime={source.reviewed}>{reviewed}</time> · <a href={`${source.repository}/tree/${source.revision}`} target="_blank" rel="noreferrer">Revision {source.revision.slice(0, 7)}</a>. Implementation links stay on this revision.</p>
+		{study.related && <a class="related-study" href={study.related.href}><span>Continue exploring</span><strong>{study.related.label} <span aria-hidden="true">→</span></strong></a>}
+	</section>
+</article>
+
+<script>
+	import '../scripts/studyExplorer';
+</script>
+
+<style>
+	.project-study { --study-accent: var(--ink); --study-border: color-mix(in srgb, var(--text) 17%, transparent); --study-nav-height: 3.5rem; --study-scroll-offset: calc(var(--header-h) + var(--study-nav-height) + 1rem); }
+	.study-hero { padding-top: calc(var(--header-h) + 2.6rem); }
+	.back-link { display: inline-block; margin-bottom: 2rem; color: var(--text-soft); font: 400 .78rem/1.5 var(--font-mono); }
+	.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+	.study-label { color: var(--text-soft); font: 500 .73rem/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; }
+	h1 { margin-top: .9rem; font-size: clamp(2.2rem, 4.4vw, 3.8rem); line-height: 1.06; letter-spacing: -.045em; overflow-wrap: anywhere; }
+	.hero-intro > p { font-size: 1rem; line-height: 1.75; color: var(--text-soft); max-width: 50ch; }
+	.hero-actions { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; margin-top: 1.3rem; }
+	.source-link { display: inline-flex; align-items: baseline; gap: .5rem; width: fit-content; max-width: 100%; color: var(--text); font-size: .82rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--study-border); text-underline-offset: 5px; overflow-wrap: anywhere; }
+	.source-link:hover { text-decoration-color: currentColor; }
+	.fact-strip { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; margin-top: 2rem; padding-block: 1.2rem; border-block: 1px solid var(--study-border); }
+	.fact-strip ul { display: flex; flex-wrap: wrap; gap: 1rem 2.2rem; }
+	.fact-strip li { display: grid; gap: .3rem; font-size: .78rem; color: var(--text-soft); }
+	.fact-strip strong { font: 500 1rem/1.5 var(--font-mono); color: var(--text); }
+	.product-mark { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; border-radius: 10px; }
+	study-explorer { display: block; }
+	.study-section { padding-top: clamp(2.8rem, 5vw, 4.5rem); scroll-margin-top: var(--study-scroll-offset); }
+	.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 1.7rem; }
+	.section-heading h2 { font-size: clamp(1.6rem, 2.9vw, 2.25rem); margin-top: .5rem; }
+	.section-heading > p { max-width: 45ch; font-size: .88rem; color: var(--text-soft); }
+	.architecture-layout { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: start; background: var(--bg-raised); border: 1px solid var(--study-border); border-radius: 18px; overflow: clip; }
+	.architecture-map { padding: clamp(1.2rem, 3vw, 2rem); position: sticky; top: 95px; }
+	.map-caption { color: var(--text-soft); font: 400 .75rem/1.5 var(--font-mono); margin-bottom: 1.5rem; }
+	.stage-map { display: grid; gap: 1rem; }
+	.stage-map a { position: relative; display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto; gap: .65rem; align-items: center; min-height: 84px; padding: 1rem; border: 1px solid var(--study-border); border-radius: 11px; background: var(--bg-raised); transition: border-color .18s, background-color .18s; }
+	.stage-map a:not(:last-child)::after { content: ''; position: absolute; top: 100%; left: 1.8rem; height: calc(1rem + 1px); border-left: 1px solid var(--study-accent); opacity: .7; }
+	.stage-index { color: var(--study-accent); font: 500 .72rem/1.5 var(--font-mono); }
+	.stage-map strong { font: 600 1rem/1.35 var(--font-display); }
+	.stage-arrow { color: var(--text-soft); }
+	.stage-map a:hover { border-color: var(--text-soft); }
+	.stage-map a[aria-current='true'] { border-color: var(--study-accent); box-shadow: inset 0 0 0 1px var(--study-accent); background: color-mix(in srgb, var(--study-accent) 9%, var(--bg-raised)); }
+	[data-kind='network'] .stage-map a:not(:last-child)::after { width: 5px; border-right: 1px dashed var(--study-accent); }
+	.map-note { font-size: .8rem; color: var(--text-soft); margin: 1.5rem 0 1rem; }
+	.module-panels { min-width: 0; border-left: 1px solid var(--study-border); }
+	.module-panel { padding: clamp(1.2rem, 3vw, 2rem); scroll-margin-top: var(--study-scroll-offset); }
+	.module-panel + .module-panel { border-top: 1px solid var(--study-border); }
+	:global([data-enhanced]) .module-panel { border-top: 0; }
+	.module-panel h3 { font-size: clamp(1.35rem, 2.1vw, 1.65rem); margin-top: .6rem; }
+	.module-summary { margin-top: 1rem; color: var(--text-soft); font-size: .9rem; }
+	.module-facts { margin-top: 1.6rem; }
+	.module-facts > div { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 1rem; padding-block: .85rem; border-bottom: 1px solid var(--study-border); }
+	.module-facts dt { color: var(--text-soft); font-size: .78rem; }
+	.module-facts dd { margin: 0; font: 400 .79rem/1.7 var(--font-mono); overflow-wrap: anywhere; }
+	.design-insight { margin-block: 1.6rem; border-left: 2px solid var(--study-accent); padding-left: 1rem; }
+	.design-insight h4 { font-size: .98rem; line-height: 1.4; }
+	.design-insight p { margin-top: .5rem; font-size: .85rem; color: var(--text-soft); }
+	.source-links { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; }
+	.scenario-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin-bottom: 1.5rem; scroll-margin-top: var(--study-scroll-offset); }
+	.scenario-options a { display: flex; align-items: center; gap: .7rem; min-height: 60px; padding: .9rem 1rem; border: 1px solid var(--study-border); border-radius: 10px; font-size: .85rem; }
+	.scenario-options a > span { color: var(--text-soft); font: 400 .68rem/1.5 var(--font-mono); }
+	.scenario-options a:hover { border-color: var(--text-soft); }
+	.scenario-options a[aria-current='true'] { border-color: var(--study-accent); box-shadow: inset 0 -2px var(--study-accent); background: color-mix(in srgb, var(--study-accent) 9%, var(--bg)); }
+	.scenario-panel { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--study-border); border-radius: 14px; background: var(--bg-raised); scroll-margin-top: var(--study-scroll-offset); }
+	.scenario-panel + .scenario-panel { margin-top: 1.2rem; }
+	:global([data-enhanced]) .scenario-panel { margin-top: 0; }
+	.module-panel[hidden], .scenario-panel[hidden] { display: none; }
+	.scenario-panel h3 { font-size: clamp(1.3rem, 2.1vw, 1.65rem); }
+	.scenario-question { margin-top: .7rem; font-size: .9rem; color: var(--text-soft); }
+	.journey { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-block: 2rem; }
+	.journey li { position: relative; border-top: 1px solid var(--study-border); padding-top: 1.2rem; min-width: 0; }
+	.journey li:not(:last-child)::after { content: '→'; position: absolute; top: -.92rem; right: -.95rem; color: var(--study-accent); }
+	.step-index { color: var(--study-accent); font: 500 .75rem/1.5 var(--font-mono); }
+	.journey h4 { font-size: .98rem; line-height: 1.4; margin-block: .65rem; }
+	.journey p { font-size: .84rem; color: var(--text-soft); line-height: 1.75; }
+	.scenario-outcome { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; border-top: 1px solid var(--study-border); padding-top: 1.5rem; }
+	.scenario-outcome > div > p:not(.study-label) { margin-block: .7rem 1rem; font-size: .86rem; }
+	.scenario-outcome h4 { font-size: .94rem; margin-bottom: .8rem; }
+	.verification-list { list-style: decimal; padding-left: 1.1rem; display: grid; gap: .6rem; color: var(--text-soft); font-size: .83rem; }
+	figure { border: 1px solid var(--study-border); border-radius: 14px; overflow: hidden; }
+	figure > a { display: block; background: white; padding: .6rem; }
+	figure img { display: block; width: 100%; height: auto; }
+	figcaption { padding: 1rem 1.2rem; color: var(--text-soft); font-size: .8rem; }
+	.source-section { padding-bottom: 3.5rem; }
+	.resource-list { border-top: 1px solid var(--study-border); }
+	.resource-list > a { display: flex; gap: 1.5rem; align-items: center; padding: 1.2rem .2rem; border-bottom: 1px solid var(--study-border); }
+	.resource-list strong { font: 600 1rem/1.5 var(--font-display); }
+	.resource-list > a > span:first-child { color: var(--study-accent); font: 400 .75rem/1.5 var(--font-mono); }
+	.resource-list > a > span:last-child { margin-left: auto; }
+	.resource-list > a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
+	.source-notes { margin-top: 2rem; border-bottom: 1px solid var(--study-border); }
+	.source-notes summary { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding-block: 1rem; cursor: pointer; list-style: none; font-size: .9rem; font-weight: 500; }
+	.source-notes summary::-webkit-details-marker { display: none; }
+	.source-notes summary > span { font-size: 1.5rem; font-weight: 400; }
+	.source-notes[open] summary > span { transform: rotate(45deg); }
+	.source-notes > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 2rem; padding-block: .7rem 1.5rem; }
+	.source-notes h3 { font-size: 1rem; line-height: 1.4; }
+	.source-notes p { margin-top: .6rem; color: var(--text-soft); font-size: .84rem; }
+	.source-version { margin-top: 1.3rem; color: var(--text-soft); font-size: .76rem; }
+	.source-version a { text-decoration: underline; text-underline-offset: 3px; }
+	.related-study { display: grid; gap: .6rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--study-border); }
+	.related-study > span { font: 400 .72rem/1.5 var(--font-mono); color: var(--text-soft); }
+	.related-study strong { font: 600 1.1rem/1.5 var(--font-display); }
+	.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	@media (max-width: 1000px) {
+		.architecture-layout { grid-template-columns: 1fr; }
+		.architecture-map { position: static; }
+		.stage-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.stage-map a:not(:last-child)::after { content: none; }
+		.module-panels { border-left: 0; border-top: 1px solid var(--study-border); }
+		.journey { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.journey li:nth-child(2)::after { content: none; }
+	}
+	@media (max-width: 640px) {
+		.study-hero { padding-top: calc(var(--header-h) + 1.6rem); }
+		.hero-grid { grid-template-columns: 1fr; gap: 1.4rem; }
+		.back-link { margin-bottom: 1.5rem; }
+		.fact-strip ul { gap: 1rem 1.5rem; }
+		.section-heading { display: grid; gap: .8rem; }
+		.stage-map { grid-template-columns: 1fr; gap: .6rem; }
+		.stage-map a { min-height: 66px; }
+		.module-facts > div { grid-template-columns: 1fr; gap: .25rem; }
+		.module-facts dd { font-size: .77rem; }
+		.scenario-options { grid-template-columns: 1fr; gap: .5rem; }
+		.scenario-options a { min-height: 52px; padding: .75rem 1rem; }
+		.journey, .scenario-outcome { grid-template-columns: 1fr; gap: 1.5rem; }
+		.journey li:not(:last-child)::after { content: none; }
+		.journey li { border-top: 0; border-left: 1px solid var(--study-border); padding: 0 0 .25rem 1rem; }
+		.resource-list > a { gap: 1rem; }
+	}
+	@media (prefers-reduced-motion: reduce) { .stage-map a { transition: none; } }
+</style>

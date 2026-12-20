@@ -5,9 +5,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout title="Page not found" description="The requested page could not be found." noindex={true}>
 	<section class="not-found">
 		<div class="shell nf-inner" data-reveal>
-			<span class="nf-code grad-text">404</span>
+			<span class="nf-code">404</span>
 			<h1 class="display-2">I couldn’t find that page.</h1>
-			<p class="lead">The link may be old, or the address may have a typo. The home page is a good place to start again.</p>
+			<p class="lead">The address may have changed. You can also <a href="/open-source/">browse the project directory</a>.</p>
 			<a class="btn btn-primary" href="/">Go back home <span class="arr" aria-hidden="true">→</span></a>
 		</div>
 	</section>
@@ -29,6 +29,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 	}
 
 	.nf-code {
+		color: var(--ink);
 		font-family: var(--font-display);
 		font-size: clamp(5rem, 14vw, 8rem);
 		font-weight: 700;
@@ -38,6 +39,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 	.nf-inner .lead {
 		max-width: 38ch;
+	}
+	.lead a { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+	@media (prefers-reduced-motion: no-preference) {
+		.nf-code { animation: resolve 1s var(--ease); }
+		@keyframes resolve { from { opacity: .2; letter-spacing: .12em; } }
 	}
 
 	.nf-inner .btn {

@@ -177,7 +177,7 @@ ol {
 .site-ambient::before {
 	content: '';
 	position: absolute;
-	inset: -2px;
+	inset: -2px -2px -28px;
 	background-image:
 		linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px),
 		linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
@@ -285,8 +285,14 @@ h4 {
 	background: var(--text-faint);
 }
 
+.page-hero .eyebrow {
+	color: var(--ink);
+}
+
 .page-hero .eyebrow::before {
-	content: none;
+	background: currentColor;
+	height: 1px;
+	width: 2rem;
 }
 
 .lead {
@@ -315,6 +321,9 @@ h4 {
    -------------------------------------------------------------------------- */
 
 .btn {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -327,8 +336,30 @@ h4 {
 	letter-spacing: 0.01em;
 	line-height: 1;
 	white-space: nowrap;
-	transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+	transition: transform 0.25s var(--ease), scale .16s var(--ease), box-shadow 0.25s var(--ease),
 		border-color 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+
+.btn::before {
+	content: '';
+	position: absolute;
+	inset: -20% -45%;
+	z-index: -1;
+	pointer-events: none;
+	background: linear-gradient(110deg, transparent 37%, color-mix(in srgb, var(--ink) 24%, transparent) 50%, transparent 63%);
+	transform: translateX(-75%);
+}
+
+.btn:is(:hover, :focus-visible) {
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 56%, transparent),
+		0 5px 22px -7px color-mix(in srgb, var(--ink) 44%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.btn:is(:hover, :focus-visible)::before { animation: sheen .72s var(--ease); }
+	@keyframes sheen { to { transform: translateX(75%); } }
+	.btn:active, .theme-toggle:active, .menu-toggle:active { scale: .96; }
+	.btn:active { transition-duration: .08s; }
 }
 
 .btn .arr {
@@ -353,7 +384,6 @@ h4 {
 
 .btn-primary:hover {
 	transform: translateY(-1px);
-	box-shadow: 0 12px 26px -20px color-mix(in srgb, var(--text) 42%, transparent);
 }
 
 .btn-ghost {
@@ -365,7 +395,7 @@ h4 {
 
 .btn-ghost:hover {
 	transform: translateY(-2px);
-	border-color: rgba(255, 255, 255, 0.28);
+	border-color: color-mix(in srgb, var(--ink) 42%, transparent);
 	background: var(--surface-strong);
 }
 
@@ -598,6 +628,8 @@ h4 {
 }
 
 .primary-nav {
+	position: relative;
+	isolation: isolate;
 	display: flex;
 	align-items: center;
 	gap: 0.4rem;
@@ -613,14 +645,29 @@ h4 {
 	transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
-.primary-nav a:not(.btn):hover {
+.primary-nav a:not(.btn):is(:hover, :focus-visible) {
 	color: var(--text);
-	background: var(--surface);
 }
 
 .primary-nav a:not(.btn)[aria-current='page'] {
 	color: var(--text);
-	background: var(--surface-strong);
+}
+
+.nav-indicator {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 100%;
+	border-radius: inherit;
+	z-index: -1;
+	pointer-events: none;
+	background: color-mix(in srgb, var(--ink) 11%, transparent);
+	border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+	transition: transform .36s var(--ease), width .36s var(--ease);
+}
+
+@media (min-width: 981px) and (prefers-reduced-motion: no-preference) {
+	.nav-indicator { view-transition-name: nav-indicator; }
+	::view-transition-group(nav-indicator) { animation-duration: .36s; animation-timing-function: var(--ease); }
 }
 
 .nav-actions {
@@ -642,7 +689,7 @@ h4 {
 	border-radius: 50%;
 	background: transparent;
 	color: var(--text-soft);
-	transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.2s var(--ease);
+	transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.2s var(--ease), scale .16s var(--ease);
 }
 
 .theme-toggle:hover {
@@ -702,6 +749,7 @@ h4 {
 
 .menu-toggle {
 	display: none;
+	transition: scale .16s var(--ease);
 	align-items: center;
 	justify-content: center;
 	width: 44px;
@@ -743,23 +791,20 @@ h4 {
 		left: 50%;
 		transform: translate(-50%, -12px);
 		width: min(420px, calc(100% - 2.5rem));
+		max-height: calc(100dvh - var(--header-h) - 24px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		flex-direction: column;
 		align-items: stretch;
 		gap: 0.3rem;
 		padding: 0.9rem;
 		border-radius: var(--r-lg);
 		border: 1px solid var(--line);
-		background: rgba(21, 25, 32, 0.94);
-		backdrop-filter: blur(24px);
-		-webkit-backdrop-filter: blur(24px);
+		background: var(--bg-raised);
 		box-shadow: var(--shadow-card);
 		opacity: 0;
 		visibility: hidden;
 		transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0.25s;
-	}
-
-	:root[data-theme='light'] .primary-nav {
-		background: rgba(241, 241, 237, 0.96);
 	}
 
 	.primary-nav.is-open {
@@ -980,9 +1025,62 @@ h4 {
 	transform: translateX(-3px);
 }
 
-/* --------------------------------------------------------------------------
-   Reveal animations
-   -------------------------------------------------------------------------- */
+/* Section colors and motion */
+body {
+	--ink: light-dark(#285d8a, #9dc6ef);
+}
+
+body[data-section='engineering'] { --ink: light-dark(#28655e, #8fc9c0); }
+body[data-section='open-source'] { --ink: light-dark(#604589, #c0aaef); }
+body[data-section='labs'] { --ink: light-dark(#54519a, #bbbdff); }
+body[data-section='contact'] { --ink: light-dark(#894e25, #edb984); }
+
+main :where(section[id]) {
+	scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+/* Move each illustration and its controls together, independently of hover transforms. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) and (animation-range: cover 15% cover 85%) {
+		[data-depth] {
+			--travel: clamp(10px, 2.2vw, 28px);
+			animation-name: drift;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: view(block);
+			animation-range: cover 15% cover 85%;
+		}
+		[data-depth="small"] { --travel: 9px; }
+		@keyframes drift {
+			from { translate: 0 calc(-1 * var(--travel)); }
+			to { translate: 0 var(--travel); }
+		}
+		.site-ambient::before {
+			animation-name: grid-scroll;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: scroll(root block);
+			animation-range: 0px 900px;
+		}
+		@keyframes grid-scroll { to { translate: 0 -24px; } }
+	}
+
+	@view-transition { navigation: auto; }
+	::view-transition-group(root) { animation-duration: .24s; }
+	.intro-copy > *, .study-hero > :nth-child(2), .study-hero > :nth-child(3) {
+		animation: arrive .7s var(--ease) backwards;
+	}
+	.intro-copy > :nth-child(2) { animation-delay: .06s; }
+	.intro-copy > :nth-child(3), .study-hero > :nth-child(3) { animation-delay: .13s; }
+	.intro-copy > :nth-child(4) { animation-delay: .19s; }
+	[data-enhanced] [data-explorer-panel]:not([hidden]) {
+		animation: arrive .32s var(--ease) backwards;
+	}
+	@keyframes arrive {
+		from { opacity: 0; translate: 0 12px; }
+		to { opacity: 1; translate: 0 0; }
+	}
+}
 
 html.js [data-reveal] {
 	opacity: 0;
@@ -991,7 +1089,7 @@ html.js [data-reveal] {
 	transition-delay: var(--reveal-delay, 0s);
 }
 
-html.js [data-reveal].is-visible {
+html.js [data-reveal]:is(.is-visible, :focus-within, :target) {
 	opacity: 1;
 	transform: none;
 }
@@ -1004,9 +1102,8 @@ html.js [data-reveal].is-visible {
 	*,
 	*::before,
 	*::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.01ms !important;
+		animation: none !important;
+		transition: none !important;
 	}
 
 	html.js [data-reveal] {

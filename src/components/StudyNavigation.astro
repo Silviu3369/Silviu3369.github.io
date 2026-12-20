@@ -1,0 +1,39 @@
+---
+interface Props {
+	architectureId?: string;
+	architectureLabel?: string;
+	scenariosId?: string;
+}
+const { architectureId = 'architecture', architectureLabel = 'Architecture', scenariosId = 'scenarios' } = Astro.props;
+---
+
+<nav class="study-navigation shell" aria-label="On this page" data-study-navigation>
+	<span aria-hidden="true">On this page</span>
+	<ul>
+		<li><a href={`#${architectureId}`}>{architectureLabel}</a></li>
+		<li><a href={`#${scenariosId}`}>Scenarios</a></li>
+		<li><a href="#sources">Sources</a></li>
+	</ul>
+</nav>
+
+<style>
+	.study-navigation {
+		position: sticky;
+		top: var(--header-h);
+		z-index: 20;
+		display: flex;
+		align-items: center;
+		gap: 2rem;
+		height: var(--study-nav-height);
+		background: var(--bg);
+		border-bottom: 1px solid var(--study-border);
+	}
+	.study-navigation > span { font-size: .78rem; color: var(--text-soft); }
+	ul { display: flex; align-items: center; gap: 1.4rem; }
+	a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .25rem; font-size: .85rem; font-weight: 500; }
+	a:hover { text-decoration: underline; text-underline-offset: 5px; }
+	@media (max-width: 640px) {
+		.study-navigation > span { display: none; }
+		ul { width: 100%; justify-content: space-between; gap: .5rem; }
+	}
+</style>

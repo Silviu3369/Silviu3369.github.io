@@ -6,6 +6,11 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
 	<div class="shell footer-main">
 		<div class="footer-brand">
+			<div class="terminal" aria-hidden="true" data-reveal>
+				<span class="directory">~/portfolio</span>
+				<span class="prompt">&gt;</span>
+				<span class="command">whoami</span>
+			</div>
 			<a class="brand" href="/" aria-label={`${site.name}, home`}>
 				<span class="brand-name">{site.name}</span>
 			</a>
@@ -36,3 +41,38 @@ const year = new Date().getFullYear();
 		<span>Built with Astro · Hosted on GitHub Pages</span>
 	</div>
 </footer>
+
+<style>
+	.terminal {
+		display: flex;
+		align-items: center;
+		gap: .65rem;
+		font: 500 .85rem/1.5 var(--font-mono);
+		color: var(--text);
+	}
+	.directory { color: var(--text-soft); }
+	.prompt { color: var(--ink); }
+	.command {
+		white-space: nowrap;
+		overflow: hidden;
+		width: 6.1ch;
+	}
+	.terminal::after {
+		content: '';
+		width: .85ch;
+		height: 2px;
+		margin-left: -.55rem;
+		background: var(--ink);
+		align-self: flex-end;
+		margin-bottom: .28rem;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.terminal.is-visible .command { animation: type-command .84s steps(6, end) .35s backwards; }
+		.terminal.is-visible::after { animation: blink .7s steps(2, jump-none) 4; }
+		.terminal.is-visible + .brand { animation: answer .4s var(--ease) 1.2s backwards; }
+		.terminal.is-visible + .brand:focus-visible { opacity: 1 !important; }
+		@keyframes type-command { from { width: 0; } }
+		@keyframes blink { 50% { opacity: 0; } }
+		@keyframes answer { from { opacity: .35; translate: 0 4px; } }
+	}
+</style>

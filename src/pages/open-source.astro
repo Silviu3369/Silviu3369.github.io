@@ -1,4 +1,5 @@
 ---
+import CollectionHero from '../components/CollectionHero.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { engineeringProjects, labProjects, products, site } from '../data/site';
 
@@ -12,6 +13,7 @@ const groups = [
 			name: product.name,
 			description: product.description,
 			url: product.repository,
+			study: `/products/${product.slug}/`,
 			meta: `v${product.version}`,
 		})),
 	},
@@ -24,18 +26,20 @@ const groups = [
 			name: project.name,
 			description: project.description,
 			url: project.repository,
+			study: `/engineering/${project.slug}/`,
 			meta: project.category,
 		})),
 	},
 	{
 		id: 'collaborative-experiments',
-		label: 'Collaborative & experiments',
-		description: 'Team work and smaller ideas that I continue to explore in code.',
+		label: 'Browser and AI projects',
+		description: 'My work with the GalileoEngine team and my own projects in AI and automation.',
 		noun: 'projects',
 		items: labProjects.map((project) => ({
 			name: project.name,
 			description: project.description,
 			url: project.url,
+			study: project.featured ? undefined : `/labs/${project.slug}/`,
 			meta: project.type,
 		})),
 	},
@@ -43,23 +47,15 @@ const groups = [
 ---
 
 <BaseLayout
-	title="Open Source"
+	title="Open-source projects and repositories"
 	description="Open-source products, engineering projects, and collaborative browser systems work involving Ionel Silviu Ghimpau."
 >
-	<section class="page-hero">
-		<div class="shell open-source-hero" data-reveal>
-			<p class="eyebrow">Open Source</p>
-			<h1 class="display-1">I publish the code behind the things I build.</h1>
-			<p class="lead">
-				The finished interface is only one part of a project. I keep the source, release history, and technical notes public so the decisions can be understood, the changes can be followed, and useful parts can be reused.
-			</p>
-			<div class="open-source-note" aria-label="What is publicly available">
-				<span>Source code</span>
-				<span>Change history</span>
-				<span>Working releases</span>
-			</div>
-		</div>
-	</section>
+	<CollectionHero
+		scene="source" label="Open Source" title="Explore the code" emphasis="behind my work."
+		links={groups.map(group => ({ label: group.label, href: `#${group.id}` }))}
+	>
+		Browse the repositories, follow a design decision back to its source or open a project study for a guided walkthrough.
+	</CollectionHero>
 
 	<section class="principles-section" aria-labelledby="principles-title">
 		<div class="shell principles-layout">
@@ -107,7 +103,7 @@ const groups = [
 
 			<div class="repository-groups">
 				{groups.map((group) => (
-					<section class="repository-group" aria-labelledby={`${group.id}-title`} data-reveal>
+					<section id={group.id} class="repository-group" aria-labelledby={`${group.id}-title`} data-reveal>
 						<header class="repository-group-head">
 							<div>
 								<h3 id={`${group.id}-title`}>{group.label}</h3>
@@ -128,6 +124,7 @@ const groups = [
 										<span class="repository-meta">{item.meta}</span>
 										<span class="repository-arrow" aria-hidden="true">↗</span>
 									</a>
+									{item.study && <a class="study-entry" href={item.study} aria-label={`Explore the ${item.name} study`}>Explore the interactive study <span aria-hidden="true">→</span></a>}
 								</li>
 							))}
 						</ul>
@@ -152,45 +149,6 @@ const groups = [
 </BaseLayout>
 
 <style>
-	.open-source-hero {
-		display: grid;
-		gap: 1.05rem;
-	}
-
-	.open-source-hero .display-1 {
-		max-width: 17ch;
-	}
-
-	.open-source-hero .lead {
-		max-width: 66ch;
-	}
-
-	.open-source-note {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.55rem 1.25rem;
-		margin-top: 0.35rem;
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.02em;
-		color: var(--text-faint);
-	}
-
-	.open-source-note span {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.55rem;
-	}
-
-	.open-source-note span::before {
-		content: '';
-		width: 4px;
-		height: 4px;
-		border-radius: 50%;
-		background: currentColor;
-		opacity: 0.72;
-	}
-
 	.principles-section {
 		padding: clamp(2rem, 4vw, 3rem) 0 clamp(4.5rem, 8vw, 7rem);
 	}
@@ -383,6 +341,16 @@ const groups = [
 		opacity: 0.78;
 	}
 
+	.repository-list a.study-entry {
+		display: inline-flex;
+		gap: .6rem;
+		margin-left: calc(2.5rem + clamp(.85rem, 2.5vw, 1.6rem));
+		padding: 0 0 1.3rem;
+		font-size: .8rem;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
 	.repository-list a:focus-visible {
 		outline: 2px solid var(--text);
 		outline-offset: 5px;
@@ -483,10 +451,7 @@ const groups = [
 	}
 
 	@media (max-width: 620px) {
-		.open-source-note {
-			gap: 0.5rem 1rem;
-		}
-
+		.repository-list a.study-entry { margin-left: 2.6rem; }
 		.repository-group-head {
 			align-items: flex-start;
 			flex-direction: column;

@@ -3,7 +3,7 @@ export const site = {
 	shortName: 'ISG',
 	tagline: 'Open-source software & systems engineering',
 	description:
-		'Personal site of Ionel Silviu Ghimpau, covering open-source software, his work with the GalileoEngine founding team, network projects, and infrastructure automation.',
+		'Explore Ionel Silviu Ghimpau’s work on Delego, Windows diagnostic tools, Cisco networks and GalileoEngine, with source code and interactive project studies.',
 	url: 'https://ghimpau.eu',
 	email: 'ghimpausilviu@gmail.com',
 	github: 'https://github.com/Silviu3369',
@@ -254,6 +254,7 @@ export const engineeringProjects: EngineeringProject[] = [
 ];
 
 export type LabProject = {
+	slug: string;
 	name: string;
 	type: string;
 	description: string;
@@ -267,6 +268,7 @@ export type LabProject = {
 
 export const labProjects: LabProject[] = [
 	{
+		slug: 'galileoengine',
 		name: 'GalileoEngine',
 		type: 'Servo-derived browser engine',
 		description: 'A Servo-derived browser engine I build with two co-founders. I focus on product engineering, quality, and delivery while the team shares ownership and major decisions.',
@@ -278,6 +280,14 @@ export const labProjects: LabProject[] = [
 		logo: '/assets/galileo-symbol.png',
 	},
 	{
+		slug: 'delego',
+		name: 'Delego',
+		type: 'AI agents for Windows',
+		description: 'Assign work to AI agents, manage permissions and track results in a local-first Windows workspace.',
+		url: 'https://github.com/Silviu3369/delego',
+	},
+	{
+		slug: 'aion',
 		name: 'AION',
 		type: 'AI systems experiment',
 		description: 'A hands-on assistant experiment combining voice, tools, and smart-home interface ideas.',
@@ -285,6 +295,7 @@ export const labProjects: LabProject[] = [
 		linkLabel: 'View on GitHub',
 	},
 	{
+		slug: 'nexus',
 		name: 'Nexus',
 		type: 'AI interface lab',
 		description: 'A small TypeScript interface I use to explore AI-assisted interaction ideas.',

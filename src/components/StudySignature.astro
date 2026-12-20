@@ -1,0 +1,39 @@
+---
+import type { StudySlug } from '../data/studySources';
+
+type Project = StudySlug | 'corporate-multi-zone-network';
+interface Props { project: Project; label: string }
+const { project, label } = Astro.props;
+const marks = {
+	'isg-doctor': 'M2 22H12L16 17L21 29L27 6L34 36L40 17L44 22H54',
+	'isg-desk': 'M4 6H38V28H4ZM16 35H26M21 28V35M38 17H50V31M45 26L50 31L55 26',
+	'isg-printer': 'M14 15V4H42V15M14 31H6V15H50V31H42M14 25H42V39H14ZM21 32H35M40 20H43',
+	'corporate-multi-zone-network': 'M4 4H14V14H4ZM42 4H52V14H42ZM4 28H14V38H4ZM42 28H52V38H42ZM14 9L22 17M42 9L34 17M14 33L22 25M42 33L34 25M22 15H34V27H22Z',
+	'hq-branch-secure-network': 'M3 16H11M45 16H53M3 26H11M45 26H53M28 3L41 9V19Q41 31 28 39Q15 31 15 19V9ZM22 20L27 25L35 16',
+	'cisco-blaze': 'M4 33L19 9L36 33H4ZM19 9H51L36 33M19 9L24 33M51 9L24 33',
+	'blaze-ad-automation': 'M22 3H34V13H22ZM28 13V20M9 28V20H47V28M28 20V28M3 28H15V38H3ZM22 28H34V38H22ZM41 28H53V38H41Z',
+	delego: 'M6 8H23L37 21L23 34H6L20 21ZM33 8H39L52 21L39 34H33',
+	aion: 'M4 19V23M10 15V27M16 9V33M22 14V28M28 3V39M34 10V32M40 16V26M46 12V30M52 19V23',
+	nexus: 'M5 18V5H18M38 5H51V18M51 24V37H38M18 37H5V24M17 21L28 12L39 21V31H17ZM28 25V31',
+} satisfies Record<Project, string>;
+---
+
+<a class="signature" href={project === 'corporate-multi-zone-network' ? '#explore' : '#architecture'} aria-label={`${label} — explore the study`}>
+	<svg aria-hidden="true" viewBox="0 0 56 42" width="48" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+		<path pathLength="1" d={marks[project]} />
+	</svg>
+	<p>{label}</p>
+</a>
+
+<style>
+	.signature { display: flex; width: fit-content; min-height: 44px; align-items: center; gap: 1rem; color: var(--ink); }
+	.signature:is(:hover, :focus-visible) { color: var(--text); }
+	svg { flex-shrink: 0; }
+	p { font: 500 .73rem/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; }
+	@media (prefers-reduced-motion: no-preference) {
+		path { stroke-dasharray: 1; animation: outline 1.2s var(--ease) .1s backwards; }
+		.signature:is(:hover, :focus-visible) path { animation: retrace .75s var(--ease); }
+		@keyframes retrace { from { stroke-dashoffset: -.9; } to { stroke-dashoffset: 0; } }
+		@keyframes outline { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+	}
+</style>

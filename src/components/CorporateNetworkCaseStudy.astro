@@ -1,0 +1,303 @@
+---
+import { networkZones, networkScenarios, networkResources, networkSource, networkSourceNotes } from '../data/corporateNetwork';
+import StudyNavigation from './StudyNavigation.astro';
+import StudySignature from './StudySignature.astro';
+import StudyScenarioReturn from './StudyScenarioReturn.astro';
+
+const core = networkZones.find((zone) => zone.id === 'zone-core')!;
+const spokes = networkZones.filter((zone) => zone.id !== 'zone-core');
+const vlanCount = networkZones.reduce((count, zone) => count + zone.vlans.length, 0);
+---
+
+<div class="network-case" data-study="corporate-multi-zone-network">
+	<section class="study-hero shell" aria-labelledby="study-title">
+		<a class="back-link" href="/engineering/">← Back to engineering</a>
+		<div class="study-heading">
+			<div>
+				<StudySignature project="corporate-multi-zone-network" label="Enterprise network design" />
+				<h1 id="study-title">Corporate<br />Multi-Zone Network</h1>
+			</div>
+			<div class="study-intro">
+				<p>Four sites. Shared services. Separate responsibilities. Explore how this lab connects its departments, where the boundaries sit, and what to check when a component fails.</p>
+				<a class="source-link" href={networkResources.project} target="_blank" rel="noreferrer">Open the Packet Tracer project <span aria-hidden="true">↗</span></a>
+			</div>
+		</div>
+		<ul class="study-facts" aria-label="Lab at a glance">
+			<li><strong>{networkZones.length}</strong> enterprise zones</li>
+			<li><strong>{vlanCount}</strong> routed VLANs</li>
+			<li><strong>2</strong> hub routers</li>
+			<li><span class="lab-marker" aria-hidden="true"></span> Packet Tracer lab</li>
+		</ul>
+	</section>
+
+	<StudyNavigation architectureId="explore" scenariosId="walkthroughs" />
+
+	<study-explorer>
+		<section id="explore" class="explore-section shell" aria-labelledby="explore-title" tabindex="-1" data-explorer-group data-default-panel="zone-hq" data-all-routes-panel="zone-core">
+			<header class="section-heading">
+				<div><p class="study-label">01 / Architecture</p><h2 id="explore-title">Start with a site.</h2></div>
+				<p>Select a zone to see its networks, gateways, and design decisions.</p>
+			</header>
+			<div class="explorer-layout">
+				<div class="network-map">
+					<div class="map-heading"><span>Logical topology</span><span>DMVPN · OSPF</span></div>
+					<nav class="zone-map" aria-label="Explore network zones">
+						<svg class="map-lines" viewBox="0 0 600 350" preserveAspectRatio="none" aria-hidden="true">
+							<g class="map-route" data-route="zone-hq"><path d="M270 110 V167 H95 V258" /><path class="alternate-path" d="M330 110 V185 H108 V258" /></g>
+							<g class="map-route" data-route="zone-operations"><path d="M270 110 V203 H293 V258" /><path class="alternate-path" d="M330 110 V218 H307 V258" /></g>
+							<g class="map-route" data-route="zone-finance"><path d="M270 110 V167 H490 V258" /><path class="alternate-path" d="M330 110 V185 H505 V258" /></g>
+						</svg>
+						<a class="zone-node zone-node--core" href={`#${core.id}`} data-panel-link={core.id}>
+							<span class="node-label">Zone 02 / Central site</span>
+							<strong>{core.mapLabel}</strong>
+							<span class="hub-pair"><span>Hub 1</span><span>Hub 2</span></span>
+						</a>
+						{spokes.map((zone, index) => (
+							<a class="zone-node zone-node--spoke" style={`--node-column:${index + 1}`} href={`#${zone.id}`} data-panel-link={zone.id}>
+								<span class="node-label">Zone 0{zone.number}</span>
+								<strong>{zone.mapLabel}</strong>
+								<span class="node-role">{zone.role}</span>
+							</a>
+						))}
+					</nav>
+					<div class="map-legend"><span><i aria-hidden="true"></i> Hub 1 connection</span><span><i class="legend-alternate" aria-hidden="true"></i> Hub 2 connection</span></div>
+					<p class="map-caption">A simplified view of the documented hub-and-spoke relationships. Physical WAN links and individual devices are omitted.</p>
+					<a class="source-link" href="#original-topology">See the original topology <span aria-hidden="true">↓</span></a>
+				</div>
+				<div class="zone-panels">
+					{networkZones.map((zone) => (
+						<section id={zone.id} class="zone-detail" aria-labelledby={`${zone.id}-title`} data-explorer-panel data-panel-name={zone.name} tabindex="-1">
+							<div class="zone-heading"><p class="study-label">Zone 0{zone.number} / {zone.role}</p><h3 id={`${zone.id}-title`}>{zone.name}</h3></div>
+							<p class="zone-summary">{zone.summary}</p>
+							<table class="vlan-table">
+								<caption class="visually-hidden">{zone.name}: documented VLANs, subnets and HSRP virtual gateways</caption>
+								<thead><tr><th scope="col">Segment</th><th scope="col">Subnet / virtual gateway</th></tr></thead>
+								<tbody>{zone.vlans.map((vlan) => (
+									<tr><th scope="row"><strong>VLAN {vlan.id}</strong><span>{vlan.purpose}</span></th><td><code>{vlan.subnet}</code><span>VIP <code>{vlan.gateway}</code></span></td></tr>
+								))}</tbody>
+							</table>
+							<dl class="zone-facts"><div><dt>Devices</dt><dd>{zone.devices}</dd></div><div><dt>Connectivity</dt><dd>{zone.connectivity}</dd></div><div><dt>DHCP</dt><dd>{zone.dhcp}</dd></div></dl>
+							<div class="design-insight"><h4>{zone.decision.title}</h4><p>{zone.decision.text}</p></div>
+							{zone.note && <aside class="source-note"><strong>{zone.note.title}</strong><p>{zone.note.text}</p></aside>}
+							<a class="source-link" href={zone.source} target="_blank" rel="noreferrer">Read the zone documentation <span aria-hidden="true">↗</span></a>
+						</section>
+					))}
+				</div>
+			</div>
+			<p class="visually-hidden" data-selection-status role="status" aria-atomic="true"></p>
+		</section>
+
+		<section id="walkthroughs" class="walkthrough-section shell" aria-labelledby="walkthrough-title" tabindex="-1" data-explorer-group data-default-panel="scenario-dhcp">
+			<header class="section-heading">
+				<div><p class="study-label">02 / Reason through the network</p><h2 id="walkthrough-title">Follow a real question.</h2></div>
+				<p>Design walkthroughs with checks you can reproduce in the lab. Outcomes below are expectations, not measured test results.</p>
+			</header>
+			<nav class="scenario-options" id="scenario-options" tabindex="-1" aria-label="Choose a network walkthrough">
+				{networkScenarios.map((scenario, index) => <a href={`#${scenario.id}`} data-panel-link={scenario.id}><span aria-hidden="true">0{index + 1}</span>{scenario.label}</a>)}
+			</nav>
+			{networkScenarios.map((scenario) => (
+				<section id={scenario.id} class="scenario-detail" aria-labelledby={`${scenario.id}-title`} data-explorer-panel data-panel-name={scenario.title} tabindex="-1">
+					<StudyScenarioReturn />
+					<div class="scenario-heading"><h3 id={`${scenario.id}-title`}>{scenario.title}</h3><p>{scenario.question}</p></div>
+					<ol class="journey">{scenario.steps.map((step, index) => <li><span class="step-number">0{index + 1}</span><h4>{step.title}</h4><p>{step.text}</p></li>)}</ol>
+					<div class="scenario-outcome">
+						<div><p class="study-label">Expected by the design</p><p>{scenario.expected}</p><a class="source-link" href={scenario.source} target="_blank" rel="noreferrer">Read the supporting source <span aria-hidden="true">↗</span></a></div>
+						<div><h4>What to verify</h4><ol class="verification-list">{scenario.verify.map((check) => <li>{check}</li>)}</ol></div>
+					</div>
+					<StudyScenarioReturn />
+				</section>
+			))}
+			<p class="visually-hidden" data-selection-status role="status" aria-atomic="true"></p>
+		</section>
+	</study-explorer>
+
+	<section id="original-topology" class="topology-section shell" tabindex="-1" aria-labelledby="topology-title">
+		<header class="section-heading"><div><p class="study-label">03 / The full picture</p><h2 id="topology-title">Go down to device level.</h2></div><p>Use the original diagram to inspect the device layout behind the simplified map.</p></header>
+		<figure class="original-figure">
+			<a href="/assets/corporate-multi-zone-topology.webp" target="_blank" rel="noreferrer" aria-label="Open the original Corporate Multi-Zone Network topology at full size"><img src="/assets/corporate-multi-zone-topology.webp" alt="Original Corporate Multi-Zone Network lab diagram with four sites, their switches, routers, firewalls and server segments." width="1800" height="698" loading="lazy" decoding="async" /></a>
+			<figcaption><span>Original project topology</span><a class="source-link" href={networkResources.topology} target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a></figcaption>
+		</figure>
+	</section>
+
+	<section class="source-section shell" id="sources" tabindex="-1" aria-labelledby="source-title">
+		<header class="section-heading"><div><p class="study-label">04 / Read, inspect, reproduce</p><h2 id="source-title">Continue with the source.</h2></div><p>The explorer is based on the published design and addressing tables. Open the project file to inspect its actual device configuration.</p></header>
+		<div class="resource-list">
+			<a href={networkResources.project} target="_blank" rel="noreferrer"><span class="resource-type">.pkt</span><span><strong>Packet Tracer project</strong><small>Open on GitHub to download the original lab file.</small></span><span aria-hidden="true">↗</span></a>
+			<a href={networkResources.documentation} target="_blank" rel="noreferrer"><span class="resource-type">DOC</span><span><strong>Design documentation</strong><small>Zone responsibilities, routing, security, and operational checks.</small></span><span aria-hidden="true">↗</span></a>
+			<a href={networkResources.addressing} target="_blank" rel="noreferrer"><span class="resource-type">IP</span><span><strong>Device addressing table</strong><small>Published interfaces, server addresses, and tunnel endpoints.</small></span><span aria-hidden="true">↗</span></a>
+		</div>
+		<details class="source-notes"><summary>Before reproducing the lab: source notes <span aria-hidden="true">+</span></summary><div class="source-notes-content">{networkSourceNotes.map((note) => <article><h3>{note.title}</h3><p>{note.text}</p><a class="source-link" href={note.source} target="_blank" rel="noreferrer">Inspect the source <span aria-hidden="true">↗</span></a></article>)}</div></details>
+		<p class="source-version">Source reviewed <time datetime={networkSource.reviewed}>6 September 2026</time> · <a href={`${networkSource.repository}/tree/${networkSource.revision}`} target="_blank" rel="noreferrer">Revision {networkSource.revision.slice(0, 7)}</a>. Source links stay on this revision so the walkthrough remains traceable.</p>
+	</section>
+</div>
+
+<script>
+	import '../scripts/studyExplorer';
+</script>
+
+<style>
+	.network-case { --study-accent: var(--ink); --study-border: color-mix(in srgb, var(--text) 17%, transparent); --study-nav-height: 3.5rem; --study-scroll-offset: calc(var(--header-h) + var(--study-nav-height) + 1rem); }
+	.study-hero { padding-top: calc(var(--header-h) + 2.6rem); }
+	.study-hero .back-link { margin-bottom: 2rem; }
+	.study-heading { display: grid; grid-template-columns: 1.12fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+	.study-label { font: 500 .73rem/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--text-soft); }
+	h1 { margin-top: .9rem; font-size: clamp(2.2rem, 4.3vw, 3.8rem); line-height: 1.04; letter-spacing: -.045em; text-wrap: initial; }
+	.study-intro { display: grid; gap: 1.2rem; }
+	.study-intro > p { color: var(--text-soft); font-size: 1rem; line-height: 1.75; max-width: 46ch; }
+	.source-link { display: inline-flex; align-items: center; gap: .6rem; width: fit-content; color: var(--text); font-size: .82rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--study-border); text-underline-offset: 5px; }
+	.source-link:hover { text-decoration-color: currentColor; }
+	.study-facts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-top: 2rem; padding-block: 1.2rem; border-block: 1px solid var(--study-border); color: var(--text-soft); font-size: .83rem; }
+	.study-facts li { display: inline-flex; align-items: center; gap: .5rem; }
+	.study-facts strong { color: var(--text); font: 500 1.05rem var(--font-mono); }
+	.lab-marker { width: 6px; height: 6px; border-radius: 50%; background: var(--study-accent); }
+	study-explorer { display: block; }
+	.explore-section, .walkthrough-section, .topology-section, .source-section { padding-top: clamp(2.8rem, 5vw, 4.5rem); scroll-margin-top: var(--study-scroll-offset); }
+	.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.7rem; }
+	.section-heading h2 { margin-top: .5rem; font-size: clamp(1.6rem, 2.9vw, 2.25rem); }
+	.section-heading > p { max-width: 42ch; color: var(--text-soft); font-size: .9rem; }
+	.explorer-layout { display: grid; grid-template-columns: 1.13fr 1fr; align-items: start; gap: 0; border: 1px solid var(--study-border); border-radius: 18px; overflow: clip; background: var(--bg-raised); }
+	.network-map { padding: 1.6rem; position: sticky; top: 96px; min-width: 0; }
+	.map-heading { display: flex; justify-content: space-between; gap: 1rem; font: 400 .73rem/1.5 var(--font-mono); color: var(--text-soft); }
+	.zone-map { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 138px 115px 126px; gap: 0 .55rem; margin-block: 1.4rem 1.2rem; isolation: isolate; }
+	.map-lines { position: absolute; width: 100%; height: 100%; z-index: -1; }
+	.map-route { stroke: var(--text-soft); opacity: .24; fill: none; stroke-width: 1.6; transition: opacity .18s, stroke .18s; }
+	.map-route.is-active { stroke: var(--study-accent); opacity: 1; stroke-width: 2; }
+	.alternate-path { stroke-dasharray: 5 5; }
+	.zone-node { display: flex; flex-direction: column; justify-content: center; gap: .55rem; padding: 1rem .75rem; min-width: 0; border: 1px solid var(--study-border); border-radius: 12px; background: var(--bg-raised); transition: border-color .18s, background-color .18s; }
+	.zone-node:hover { border-color: var(--text-soft); }
+	.zone-node[aria-current='true'] { border-color: var(--study-accent); background: color-mix(in srgb, var(--study-accent) 9%, var(--bg-raised)); box-shadow: inset 0 0 0 1px var(--study-accent); }
+	.zone-node strong { font: 600 .93rem/1.25 var(--font-display); overflow-wrap: break-word; }
+	.node-label, .node-role { font: 400 .65rem/1.4 var(--font-mono); color: var(--text-soft); }
+	.zone-node--core { grid-column: 1 / -1; grid-row: 1; width: 65%; justify-self: center; }
+	.zone-node--core strong { font-size: 1.15rem; }
+	.zone-node--spoke { grid-column: var(--node-column); grid-row: 3; }
+	.hub-pair { display: flex; gap: 1.5rem; font: 500 .7rem/1.5 var(--font-mono); color: var(--study-accent); }
+	.hub-pair span::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: .5rem; border-radius: 50%; background: currentColor; }
+	.map-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; color: var(--text-soft); font-size: .72rem; }
+	.map-legend span { display: flex; align-items: center; gap: .45rem; }
+	.map-legend i { width: 19px; border-top: 2px solid var(--study-accent); }
+	.map-legend .legend-alternate { border-top-style: dashed; }
+	.map-caption { margin-block: 1rem; font-size: .78rem; color: var(--text-soft); line-height: 1.65; }
+	.zone-panels { min-width: 0; border-left: 1px solid var(--study-border); }
+	.zone-detail { padding: 1.6rem; scroll-margin-top: var(--study-scroll-offset); }
+	.zone-detail + .zone-detail { border-top: 1px solid var(--study-border); }
+	:global([data-enhanced]) .zone-detail { border-top: 0; }
+	.zone-detail[hidden], .scenario-detail[hidden] { display: none; }
+	.zone-heading h3 { margin-top: .5rem; font-size: 1.55rem; }
+	.zone-summary { margin-block: 1rem 1.4rem; font-size: .87rem; color: var(--text-soft); }
+	.vlan-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .77rem; }
+	.vlan-table thead th { padding: .5rem 0; border-bottom: 1px solid var(--study-border); font-size: .72rem; font-weight: 500; color: var(--text-soft); }
+	.vlan-table tbody th, .vlan-table td { padding: .8rem 0; border-bottom: 1px solid var(--study-border); vertical-align: top; }
+	.vlan-table tbody th { width: 43%; padding-right: .7rem; font-weight: 400; }
+	.vlan-table th strong { font: 500 .8rem/1.6 var(--font-mono); }
+	.vlan-table th span, .vlan-table td > span { display: block; color: var(--text-soft); font-size: .73rem; line-height: 1.7; }
+	.vlan-table code { font: 400 .75rem/1.7 var(--font-mono); white-space: nowrap; }
+	.zone-facts { display: grid; gap: .65rem; margin-top: 1.3rem; font-size: .79rem; }
+	.zone-facts > div { display: grid; grid-template-columns: 85px minmax(0, 1fr); gap: .6rem; }
+	.zone-facts dt { color: var(--text-soft); }
+	.zone-facts dd { margin: 0; overflow-wrap: anywhere; }
+	.design-insight { border-left: 2px solid var(--study-accent); padding-left: 1rem; margin-block: 1.5rem; }
+	.design-insight h4 { font-size: .95rem; line-height: 1.4; }
+	.design-insight p, .source-note p { margin-top: .45rem; color: var(--text-soft); font-size: .8rem; }
+	.source-note { border-top: 1px solid var(--study-border); padding-top: 1rem; margin-bottom: 1.3rem; }
+	.source-note strong { font-size: .8rem; color: var(--text); }
+	.scenario-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.7rem; scroll-margin-top: var(--study-scroll-offset); }
+	.scenario-options a { display: flex; gap: .7rem; align-items: center; min-height: 56px; padding: .8rem 1rem; border: 1px solid var(--study-border); border-radius: 9px; font-size: .84rem; line-height: 1.5; }
+	.scenario-options a > span { font: 400 .68rem var(--font-mono); color: var(--text-soft); }
+	.scenario-options a:hover { border-color: var(--text-soft); }
+	.scenario-options a[aria-current='true'] { border-color: var(--study-accent); background: color-mix(in srgb, var(--study-accent) 9%, var(--bg)); box-shadow: inset 0 -2px var(--study-accent); }
+	.scenario-detail { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--study-border); border-radius: 14px; background: var(--bg-raised); scroll-margin-top: var(--study-scroll-offset); }
+	.scenario-detail + .scenario-detail { margin-top: 1.2rem; }
+	:global([data-enhanced]) .scenario-detail { margin-top: 0; }
+	.scenario-heading h3 { font-size: clamp(1.3rem, 2vw, 1.65rem); }
+	.scenario-heading > p { margin-top: .7rem; color: var(--text-soft); font-size: .9rem; }
+	.journey { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-block: 2rem; }
+	.journey li { position: relative; min-width: 0; border-top: 1px solid var(--study-border); padding-top: 1.2rem; }
+	.journey li:not(:last-child)::after { content: '→'; position: absolute; right: -.95rem; top: -.91rem; color: var(--study-accent); }
+	.step-number { font: 500 .75rem var(--font-mono); color: var(--study-accent); }
+	.journey h4 { margin-block: .7rem; font-size: .98rem; line-height: 1.35; }
+	.journey p { color: var(--text-soft); font-size: .84rem; line-height: 1.75; }
+	.scenario-outcome { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; border-top: 1px solid var(--study-border); padding-top: 1.5rem; }
+	.scenario-outcome > div > p:not(.study-label) { margin-block: .6rem 1rem; font-size: .86rem; }
+	.scenario-outcome h4 { font-size: .94rem; margin-bottom: .8rem; }
+	.verification-list { list-style: decimal; padding-left: 1.1rem; display: grid; gap: .6rem; color: var(--text-soft); font-size: .83rem; }
+	.verification-list li { padding-left: .2rem; }
+	.original-figure { border: 1px solid var(--study-border); border-radius: 14px; overflow: hidden; }
+	.original-figure > a { display: block; background: white; padding: .6rem; }
+	.original-figure img { display: block; width: 100%; height: auto; }
+	.original-figure figcaption { padding: 1rem 1.2rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; font-size: .8rem; color: var(--text-soft); }
+	.source-section { padding-bottom: 3.5rem; }
+	.resource-list { border-top: 1px solid var(--study-border); }
+	.resource-list > a { display: flex; align-items: center; gap: 1.5rem; padding: 1.3rem .2rem; border-bottom: 1px solid var(--study-border); }
+	.resource-list > a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
+	.resource-type { width: 44px; flex-shrink: 0; font: 500 .78rem var(--font-mono); color: var(--study-accent); }
+	.resource-list strong { font: 600 1.05rem/1.5 var(--font-display); }
+	.resource-list small { display: block; margin-top: .2rem; color: var(--text-soft); font-size: .83rem; }
+	.resource-list > a > span:last-child { margin-left: auto; }
+	.source-notes { margin-top: 2rem; border-bottom: 1px solid var(--study-border); }
+	.source-notes summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; cursor: pointer; font-size: .9rem; font-weight: 500; list-style: none; }
+	.source-notes summary::-webkit-details-marker { display: none; }
+	.source-notes summary > span { font-size: 1.5rem; font-weight: 400; }
+	.source-notes[open] summary > span { transform: rotate(45deg); }
+	.source-notes-content { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; padding-block: 1rem 1.7rem; }
+	.source-notes-content h3 { font-size: 1rem; line-height: 1.4; }
+	.source-notes-content p { font-size: .82rem; color: var(--text-soft); margin-block: .7rem 1rem; }
+	.source-version { color: var(--text-soft); font-size: .76rem; max-width: 85ch; margin-top: 1.4rem; }
+	.source-version a { text-decoration: underline; text-underline-offset: 3px; }
+	.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+	@media (max-width: 1000px) {
+		.study-heading { gap: 2rem; }
+		.explorer-layout { grid-template-columns: 1fr; }
+		.network-map { position: static; }
+		.zone-map { max-width: 680px; margin-inline: auto; }
+		.zone-panels { border-left: 0; border-top: 1px solid var(--study-border); }
+		.zone-facts > div { grid-template-columns: 100px minmax(0, 1fr); }
+		.scenario-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.journey { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.journey li:nth-child(2)::after { content: none; }
+	}
+	@media (max-width: 640px) {
+		.study-hero { padding-top: calc(var(--header-h) + 1.6rem); }
+		.study-hero .back-link { margin-bottom: 1.5rem; }
+		.study-heading { grid-template-columns: 1fr; gap: 1.4rem; }
+		.study-facts { gap: .8rem 1.2rem; font-size: .77rem; }
+		.section-heading { display: grid; gap: .8rem; }
+		.network-map, .zone-detail { padding: 1rem; }
+		.map-heading { font-size: .66rem; gap: .5rem; }
+		.zone-map { grid-template-rows: 124px 90px 122px; gap: 0 .35rem; }
+		.zone-node { padding: .7rem .45rem; gap: .5rem; }
+		.zone-node--core { width: 83%; }
+		.zone-node--core strong { font-size: 1.05rem; }
+		.zone-node--spoke strong { font-size: .78rem; line-height: 1.3; }
+		.node-label, .node-role { font-size: .6rem; }
+		.map-legend { gap: .5rem .8rem; font-size: .68rem; }
+		.zone-facts > div { grid-template-columns: 1fr; gap: .15rem; }
+		.vlan-table tbody th { width: 39%; }
+		.vlan-table th span { font-size: .7rem; }
+		.vlan-table code { font-size: .69rem; }
+		.scenario-options { gap: .5rem; }
+		.scenario-options a { padding: .7rem .6rem; gap: .45rem; font-size: .76rem; }
+		.scenario-options a > span { display: none; }
+		.journey, .scenario-outcome, .source-notes-content { grid-template-columns: 1fr; gap: 1.5rem; }
+		.journey { padding-left: 1.4rem; }
+		.journey li { border-top: 0; border-left: 1px solid var(--study-border); padding: 0 0 .2rem 1.4rem; }
+		.step-number { display: block; margin-left: -2.1rem; width: 1.5rem; background: var(--bg-raised); }
+		.journey li:not(:last-child)::after { content: none; }
+		.journey h4 { margin-top: -.9rem; }
+		.resource-list > a { gap: .6rem; }
+		.resource-type { width: 35px; }
+		.resource-list strong { font-size: .96rem; }
+	}
+	@media (max-width: 400px) {
+		.zone-map { grid-template-columns: 1fr; grid-template-rows: 124px repeat(3, 86px); gap: 1rem; }
+		.map-lines { display: none; }
+		.zone-map::before { content: ''; position: absolute; left: 0; top: 62px; bottom: 43px; width: 6px; border-left: 2px solid var(--study-accent); border-right: 2px dashed var(--study-accent); opacity: .6; z-index: -1; }
+		.zone-node { position: relative; grid-column: 1; width: calc(100% - 1.6rem); justify-self: end; padding-inline: .8rem; gap: .35rem; }
+		.zone-node::before { content: ''; position: absolute; left: -1.6rem; top: calc(50% - 4px); width: 1.6rem; height: 6px; border-top: 2px solid var(--study-accent); border-bottom: 2px dashed var(--study-accent); opacity: .6; z-index: -1; }
+		.zone-node[aria-current='true']::before { opacity: 1; }
+		.zone-node--spoke { grid-row: calc(var(--node-column) + 1); }
+		.zone-node--spoke strong { font-size: .93rem; }
+		.node-label, .node-role { font-size: .65rem; }
+	}
+	@media (prefers-reduced-motion: reduce) { .zone-node, .map-route { transition: none; } }
+</style>
